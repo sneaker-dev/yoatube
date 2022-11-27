@@ -3,9 +3,10 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { parse } from "tinyduration";
+import { LazyLoadImage } from 'react-lazy-load-image-component';
 
 const Videocard = ({ video }) => {
-    var { title, thumbnails, channelId, channelTitle } = video.snippet;
+    var { title, thumbnails, channelId, channelTitle, publishedAt } = video.snippet;
     var { duration } = video.contentDetails;
     var { viewCount } = video.statistics;
 
@@ -17,8 +18,8 @@ const Videocard = ({ video }) => {
     }
 
     //Thumbnail img
-    // var url = thumbnails.maxres?.url || thumbnails.high?.url || thumbnails.medium?.url || thumbnails.standard?.url || thumbnails.default?.url;
-    var url = thumbnails.standard?.url || thumbnails.medium?.url || thumbnails.high?.url || thumbnails.default?.url || thumbnails.maxres?.url;
+    var url = thumbnails.maxres?.url || thumbnails.high?.url || thumbnails.medium?.url || thumbnails.standard?.url || thumbnails.default?.url;
+    // var url = thumbnails.standard?.url || thumbnails.medium?.url || thumbnails.high?.url || thumbnails.default?.url || thumbnails.maxres?.url;
 
     //Timestamp formatting
     const [channelData, setChannelData] = useState([]);
@@ -33,7 +34,7 @@ const Videocard = ({ video }) => {
     var views = Intl.NumberFormat('en', { notation: "compact" }).format(viewCount);
 
     //Upload date formatting
-    var publishDate = new Date(video.snippet.publishedAt);
+    var publishDate = new Date(publishedAt);
     var currentDate = new Date();
     var diff = currentDate - publishDate;
 
@@ -68,7 +69,7 @@ const Videocard = ({ video }) => {
             // console.log(ChannelData);
         }
         GetChannelData();
-    }, [channelId]);
+    }, [channelId, video.id]);
 
     var VideoProp = {
         video,
@@ -83,16 +84,23 @@ const Videocard = ({ video }) => {
         <div className='videocard-main'>
             <Link to={`/watch=${video.id}`} className='videocard-thumb' state={VideoProp}>
                 <span className="videocard-timestamp">{timestamp}</span>
-                <img src={url} alt={title} />
+                <LazyLoadImage src={url} alt={title} effect="blur" />
+                {/* <img src={url} alt={title} /> */}
             </Link>
             <div className="videocard-info">
                 <div className="videocard-avatar">
-                    <img
+                    <LazyLoadImage
+                        src={channelData.snippet?.thumbnails?.default?.url}
+                        alt={channelTitle}
+                        width={36}
+                        height={36}
+                        effect="blur" />
+                    {/* <img
                         src={channelData.snippet?.thumbnails?.default.url}
                         alt={channelData.snippet?.title}
                         width="36"
                         height="36"
-                    />
+                    /> */}
                 </div>
                 <div className="videocard-details flex col">
                     <div className="videocard-title">{Title}</div>

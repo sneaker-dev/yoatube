@@ -27,7 +27,7 @@
 .videocard-thumb img{
     width: 100%;
     border-radius: 0.5em;
-    aspect-ratio: 16/9;
+    /* aspect-ratio: 16/9; */
 }
 
 .videocard-info{
